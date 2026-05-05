@@ -1,0 +1,46 @@
+# .gitignore
+
+# 敏感配置
+.env
+*.env.local
+*.env.*.local
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.cache/
+*.egg-info/
+dist/
+build/
+.coverage
+coverage.xml
+htmlcov/
+/RAG-Langchain/
+# Streamlit
+.streamlit/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# 数据文件
+core/chroma_db/
+*.db
+*.sqlite
+
+# 日志
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
