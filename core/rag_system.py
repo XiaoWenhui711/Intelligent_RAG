@@ -2,11 +2,9 @@ from uuid import uuid4
 from typing import Iterable
 
 from langchain_openai import ChatOpenAI
-from langchain.prompts import PromptTemplate
+from langchain_core.prompts import PromptTemplate
 from langchain_core.messages import HumanMessage, AIMessage, SystemMessage
 from langchain_core.documents import Document
-from langchain.retrievers import ContextualCompressionRetriever
-from langchain.retrievers.document_compressors import LLMChainExtractor
 
 
 
@@ -25,8 +23,6 @@ class RAGSystem:
             streaming=True,
         )
 
-        # 初始化文档压缩器
-        self.compressor = LLMChainExtractor.from_llm(self.llm)
 
         # RAG提示模板
         self.rag_prompt = PromptTemplate(
@@ -140,32 +136,6 @@ class RAGSystem:
             traceback.print_exc()
             yield f"抱歉，我无法回答您的问题。错误信息：{str(e)}"
 
-    def create_retriever(self, use_compression=True, selected_doc_ids=None):
-        """创建检索器"""
-        # 构建搜索参数
-        search_kwargs = {
-            "k": self.config.TOP_K * 2,
-        }
-        
-        # 如果指定了文档ID，添加过滤条件
-        if selected_doc_ids:
-            doc_ids = [str(doc_id) for doc_id in selected_doc_ids]
-            search_kwargs["filter"] = {"document_id": {"$in": doc_ids}}
-        
-        # 创建子文档检索器（用于初始检索）
-        child_retriever = self.vector_store.child_vectorstore.as_retriever(
-            search_kwargs=search_kwargs
-        )
-        
-        if use_compression:
-            # 使用上下文压缩检索器
-            compression_retriever = ContextualCompressionRetriever(
-                base_compressor=self.compressor,
-                base_retriever=child_retriever
-            )
-            return compression_retriever
-        else:
-            return child_retriever
 
     def get_parent_documents(self, child_docs):
         """根据子文档获取对应的父文档"""
